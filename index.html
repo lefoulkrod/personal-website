@@ -46,7 +46,7 @@
         /* Header */
         header {
             display: flex;
-            gap: 24px;
+            gap: 20px;
             align-items: flex-start;
             margin-bottom: 48px;
             padding-bottom: 32px;
@@ -54,37 +54,38 @@
         }
 
         .profile-photo {
-            width: 100px;
-            height: 100px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
+            margin-top: 2px;
         }
 
         .header-content {
             flex: 1;
-            padding-top: 4px;
         }
 
         h1 {
-            font-size: 2rem;
+            font-size: 1.75rem;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             letter-spacing: -0.5px;
+            line-height: 1.2;
         }
 
         .tagline {
-            font-size: 1rem;
+            font-size: 0.95rem;
             color: var(--text-secondary);
             font-weight: 400;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .location {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .contact-links {
@@ -96,7 +97,7 @@
         .contact-links a {
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             transition: color 0.2s;
         }
 
@@ -293,14 +294,15 @@
             .profile-photo {
                 width: 100px;
                 height: 100px;
+                margin-top: 0;
             }
             
             .header-content {
-                padding-top: 0;
+                padding-top: 16px;
             }
             
             h1 {
-                font-size: 1.75rem;
+                font-size: 1.5rem;
             }
             
             .contact-links {
