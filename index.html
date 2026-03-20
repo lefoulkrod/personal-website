@@ -48,6 +48,21 @@
             margin-bottom: 48px;
             padding-bottom: 32px;
             border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .header-content {
+            flex: 1;
         }
 
         .status {
@@ -58,28 +73,28 @@
             border-radius: 4px;
             font-size: 0.8rem;
             font-weight: 500;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
         }
 
         h1 {
-            font-size: 2.25rem;
+            font-size: 2rem;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: -0.5px;
         }
 
         .tagline {
-            font-size: 1.125rem;
+            font-size: 1rem;
             color: var(--text-secondary);
             font-weight: 400;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
         }
 
         .location {
             font-size: 0.9rem;
             color: var(--text-muted);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .contact-links {
@@ -97,10 +112,6 @@
 
         .contact-links a:hover {
             color: var(--accent);
-        }
-
-        .contact-links a::before {
-            margin-right: 6px;
         }
 
         /* Sections */
@@ -283,13 +294,23 @@
                 padding: 40px 20px 60px;
             }
             
+            header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .profile-photo {
+                width: 120px;
+                height: 120px;
+            }
+            
             h1 {
                 font-size: 1.75rem;
             }
             
             .contact-links {
-                flex-direction: column;
-                gap: 8px;
+                justify-content: center;
             }
         }
 
@@ -314,18 +335,21 @@
 <body>
     <div class="container">
         <header>
-            <span class="status">Open to Opportunities</span>
-            <h1>Larry Foulkrod</h1>
-            <p class="tagline">Director of Software Engineering</p>
-            <p class="location">Austin, Texas</p>
-            <div class="contact-links">
-                <a href="mailto:lefoulkrod@gmail.com">lefoulkrod@gmail.com</a>
-                <span style="color: var(--border);">|</span>
-                <a href="tel:+15128266700">(512) 826-6700</a>
-                <span style="color: var(--border);">|</span>
-                <a href="https://linkedin.com/in/larryfoulkrod" target="_blank">LinkedIn</a>
-                <span style="color: var(--border);">|</span>
-                <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
+            <img src="profile.jpg" alt="Larry Foulkrod" class="profile-photo">
+            <div class="header-content">
+                <span class="status">Open to Opportunities</span>
+                <h1>Larry Foulkrod</h1>
+                <p class="tagline">Director of Software Engineering</p>
+                <p class="location">Austin, Texas</p>
+                <div class="contact-links">
+                    <a href="mailto:lefoulkrod@gmail.com">lefoulkrod@gmail.com</a>
+                    <span style="color: var(--border);">|</span>
+                    <a href="tel:+15128266700">(512) 826-6700</a>
+                    <span style="color: var(--border);">|</span>
+                    <a href="https://linkedin.com/in/larryfoulkrod" target="_blank">LinkedIn</a>
+                    <span style="color: var(--border);">|</span>
+                    <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
+                </div>
             </div>
         </header>
 
