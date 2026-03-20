@@ -45,12 +45,12 @@
 
         /* Header */
         header {
-            margin-bottom: 48px;
-            padding-bottom: 32px;
-            border-bottom: 1px solid var(--border);
             display: flex;
             gap: 24px;
             align-items: flex-start;
+            margin-bottom: 48px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
         }
 
         .profile-photo {
@@ -63,24 +63,14 @@
 
         .header-content {
             flex: 1;
-        }
-
-        .status {
-            display: inline-block;
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            margin-bottom: 12px;
+            padding-top: 4px;
         }
 
         h1 {
             font-size: 2rem;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             letter-spacing: -0.5px;
         }
 
@@ -88,13 +78,13 @@
             font-size: 1rem;
             color: var(--text-secondary);
             font-weight: 400;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
         }
 
         .location {
             font-size: 0.9rem;
             color: var(--text-muted);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .contact-links {
@@ -301,8 +291,12 @@
             }
             
             .profile-photo {
-                width: 120px;
-                height: 120px;
+                width: 100px;
+                height: 100px;
+            }
+            
+            .header-content {
+                padding-top: 0;
             }
             
             h1 {
@@ -337,7 +331,6 @@
         <header>
             <img src="profile.jpg" alt="Larry Foulkrod" class="profile-photo">
             <div class="header-content">
-                <span class="status">Open to Opportunities</span>
                 <h1>Larry Foulkrod</h1>
                 <p class="tagline">Director of Software Engineering</p>
                 <p class="location">Austin, Texas</p>
