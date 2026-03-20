@@ -225,6 +225,120 @@
             font-size: 1.05rem;
         }
 
+        /* Featured Project Section */
+        .featured-project {
+            background: linear-gradient(135deg, var(--dark-lighter), rgba(30, 41, 59, 0.8));
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 50px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-project::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .featured-project::after {
+            content: "";
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .featured-label {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .featured-project h3 {
+            font-family: 'Newsreader', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .featured-project .tagline {
+            color: var(--primary-light);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .featured-project p {
+            color: var(--text-light);
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .featured-stats {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .stat {
+            text-align: left;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .featured-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark, #4f46e5));
+            color: white;
+            padding: 14px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .featured-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
         /* Time markers */
         .time-marker {
             display: inline-flex;
@@ -273,65 +387,6 @@
             margin: 2px 4px 2px 0;
         }
 
-        /* Projects */
-        .projects-section {
-            margin-top: 60px;
-        }
-
-        .projects-section h2 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.5rem;
-            font-style: italic;
-            color: var(--primary-light);
-            margin-bottom: 24px;
-        }
-
-        .project-row {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .project-card {
-            flex: 1;
-            min-width: 280px;
-            background: var(--dark-lighter);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 16px;
-            padding: 28px;
-            transition: all 0.3s ease;
-        }
-
-        .project-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-4px);
-        }
-
-        .project-card h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 12px;
-        }
-
-        .project-card p {
-            color: var(--text-light);
-            font-size: 0.95rem;
-            margin-bottom: 16px;
-            line-height: 1.6;
-        }
-
-        .project-card a {
-            color: var(--secondary);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .project-card a:hover {
-            text-decoration: underline;
-        }
-
         /* Footer */
         .footer {
             text-align: center;
@@ -374,6 +429,19 @@
             .container {
                 padding: 40px 20px 80px;
             }
+            
+            .featured-project {
+                padding: 28px 24px;
+            }
+            
+            .featured-project h3 {
+                font-size: 1.5rem;
+            }
+            
+            .featured-stats {
+                flex-direction: column;
+                gap: 16px;
+            }
         }
 
         @media print {
@@ -391,8 +459,9 @@
                 -webkit-text-fill-color: #1e293b;
             }
             
-            .callout {
+            .callout, .featured-project {
                 background: #f1f5f9;
+                border-color: #e2e8f0;
             }
         }
     </style>
@@ -464,6 +533,45 @@
                 </p>
             </section>
 
+            <!-- COMPUTRON_9000 Featured Section -->
+            <section class="featured-project">
+                <span class="featured-label">🤖 Personal Project</span>
+                <h3>COMPUTRON_9000</h3>
+                <p class="tagline">My attempt to build my own agentic AI personal assistant</p>
+                
+                <p>
+                    When I started exploring agentic AI at work, I wanted to truly understand it from the inside out. 
+                    So I built COMPUTRON_9000—an open-source personal AI assistant that can browse the web, 
+                    interact with applications, and complete complex tasks on my behalf.
+                </p>
+                
+                <p>
+                    This wasn't just a side project. It was a <em>learning laboratory</em>. Every design decision—how 
+                    agents plan, how they recover from failures, how they maintain context over long-running tasks—gave 
+                    me insights I brought back to my day job. The code is public, the tests are automated, and 
+                    I'm still iterating.
+                </p>
+
+                <div class="featured-stats">
+                    <div class="stat">
+                        <div class="stat-value">41/41</div>
+                        <div class="stat-label">Browser automation tests passed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">Test coverage on core flows</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">Open Source</div>
+                        <div class="stat-label">MIT licensed on GitHub</div>
+                    </div>
+                </div>
+                
+                <a href="https://github.com/lefoulkrod/computron_9000" target="_blank" class="featured-link">
+                    <span>View the Code on GitHub →</span>
+                </a>
+            </section>
+
             <!-- Leadership Journey -->
             <section class="chapter">
                 <p class="chapter-opening">
@@ -515,9 +623,8 @@
                 
                 <p>
                     I've also learned that I'm at my best when I'm <strong>building something new</strong>. 
-                    Whether it was the agentic AI initiative, open-source projects, or even a heavy metal 
-                    video game—I'm drawn to greenfield work where the constraints aren't yet set and the 
-                    possibilities are still open.
+                    Whether it's the agentic AI initiative at work, or COMPUTRON_9000 at home—I'm drawn to 
+                    greenfield work where the constraints aren't yet set and the possibilities are still open.
                 </p>
             </section>
 
@@ -543,32 +650,6 @@
                     But honestly? <em>The stack matters less than the team and the problem.</em>
                 </p>
             </div>
-
-            <!-- Projects -->
-            <section class="projects-section">
-                <h2>Side Projects & Open Source</h2>
-                <div class="project-row">
-                    <div class="project-card">
-                        <h3>COMPUTRON_9000</h3>
-                        <p>
-                            An open-source agentic AI assistant that automates browser interactions. 
-                            It scored a perfect 41/41 on browser automation tests—not because I'm 
-                            obsessed with benchmarks, but because I wanted to prove to myself that 
-                            agentic systems could be reliable.
-                        </p>
-                        <a href="https://github.com/lefoulkrod/computron_9000" target="_blank">View on GitHub →</a>
-                    </div>
-                    <div class="project-card">
-                        <h3>Heavy Metal Nightmare</h3>
-                        <p>
-                            A browser-based HTML5 game with procedurally generated heavy metal music. 
-                            Why? Because sometimes you need to remind yourself that programming can 
-                            be pure play. Built with Web Audio API, Canvas, and a love of the genre.
-                        </p>
-                        <a href="https://lefoulkrod.github.io/heavy_metal_nightmare/" target="_blank">Play Online →</a>
-                    </div>
-                </div>
-            </section>
 
             <!-- Footer -->
             <footer class="footer">
