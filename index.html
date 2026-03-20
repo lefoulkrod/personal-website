@@ -3,22 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Larry Foulkrod | AI Native Builder</title>
+    <title>Larry Foulkrod | Director of Software Engineering</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-light: #818cf8;
-            --secondary: #0ea5e9;
-            --accent: #f43f5e;
-            --dark: #0f172a;
-            --dark-lighter: #1e293b;
-            --gray: #64748b;
-            --light: #f1f5f9;
-            --text: #cbd5e0;
-            --text-light: #94a3b8;
+            --text: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6b6b6b;
+            --accent: #0066cc;
+            --accent-hover: #0052a3;
+            --border: #e5e5e5;
+            --bg: #ffffff;
+            --bg-subtle: #f9f9f9;
         }
 
         * {
@@ -32,633 +30,503 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, sans-serif;
-            background: var(--dark);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
             color: var(--text);
-            line-height: 1.8;
-            min-height: 100vh;
-        }
-
-        /* Ambient background */
-        .ambient {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .ambient::before {
-            content: "";
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: 
-                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 80%, rgba(14, 165, 233, 0.06) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 50%, rgba(244, 63, 94, 0.04) 0%, transparent 50%);
-            animation: drift 30s ease-in-out infinite;
-        }
-
-        @keyframes drift {
-            0%, 100% { transform: translate(0, 0) rotate(0deg); }
-            50% { transform: translate(-2%, -2%) rotate(1deg); }
-        }
-
-        .grain {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            line-height: 1.7;
+            font-size: 16px;
         }
 
         .container {
-            position: relative;
-            z-index: 2;
-            max-width: 800px;
+            max-width: 720px;
             margin: 0 auto;
-            padding: 60px 24px 100px;
+            padding: 60px 24px 80px;
         }
 
-        /* Hero */
-        .hero {
-            text-align: center;
-            margin-bottom: 80px;
-            opacity: 0;
-            animation: fadeUp 1s ease forwards;
+        /* Header */
+        header {
+            margin-bottom: 48px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
         }
 
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .hero-label {
+        .status {
             display: inline-block;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(14, 165, 233, 0.2));
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            padding: 6px 16px;
-            border-radius: 100px;
-            font-size: 0.85rem;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
             font-weight: 500;
-            color: var(--primary-light);
-            margin-bottom: 24px;
-        }
-
-        .hero h1 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 3.5rem;
-            font-weight: 500;
-            background: linear-gradient(135deg, #fff 0%, var(--text) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
             margin-bottom: 16px;
-            letter-spacing: -1px;
         }
 
-        .hero-subtitle {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.5rem;
-            font-style: italic;
-            color: var(--text-light);
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
             font-weight: 400;
             margin-bottom: 20px;
         }
 
-        .hero-location {
-            color: var(--gray);
-            font-size: 1rem;
-        }
-
-        /* Contact bar */
-        .contact-bar {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 32px;
-        }
-
-        .contact-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 20px;
-            background: var(--dark-lighter);
-            border: 1px solid rgba(255,255,255,0.06);
-            border-radius: 12px;
-            color: var(--text);
-            text-decoration: none;
+        .location {
             font-size: 0.9rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .contact-link:hover {
-            background: rgba(99, 102, 241, 0.15);
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-
-        /* Narrative Sections */
-        .narrative {
-            opacity: 0;
-            animation: fadeUp 1s ease forwards;
-            animation-delay: 0.2s;
-        }
-
-        .chapter {
-            margin-bottom: 60px;
-        }
-
-        .chapter-opening {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 1.75rem;
-            font-style: italic;
-            color: var(--primary-light);
-            margin-bottom: 24px;
-            line-height: 1.5;
-        }
-
-        .chapter p {
-            color: var(--text-light);
-            font-size: 1.1rem;
+            color: var(--text-muted);
             margin-bottom: 20px;
         }
 
-        .chapter p strong {
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .contact-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .contact-links a:hover {
+            color: var(--accent);
+        }
+
+        .contact-links a::before {
+            margin-right: 6px;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        /* Narrative paragraphs */
+        .narrative p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        .narrative p strong {
             color: var(--text);
-            font-weight: 500;
+            font-weight: 600;
         }
 
-        .chapter p em {
-            color: var(--primary-light);
-            font-style: normal;
-            font-weight: 500;
+        .narrative p em {
+            font-style: italic;
+            color: var(--text-secondary);
         }
 
-        /* Highlight callout */
+        /* Featured callout */
         .callout {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(14, 165, 233, 0.08));
-            border-left: 3px solid var(--primary);
-            padding: 28px 32px;
-            border-radius: 0 12px 12px 0;
-            margin: 32px 0;
+            background: var(--bg-subtle);
+            border-left: 3px solid var(--accent);
+            padding: 20px 24px;
+            margin: 24px 0;
+            border-radius: 0 6px 6px 0;
         }
 
         .callout-title {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             font-weight: 600;
-            color: var(--primary-light);
+            color: var(--accent);
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
         }
 
         .callout p {
             margin: 0;
-            font-size: 1.05rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
         }
 
-        /* Featured Project Section */
-        .featured-project {
-            background: linear-gradient(135deg, var(--dark-lighter), rgba(30, 41, 59, 0.8));
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            border-radius: 20px;
-            padding: 40px;
-            margin: 50px 0;
-            position: relative;
-            overflow: hidden;
+        /* Project card */
+        .project-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
         }
 
-        .featured-project::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
-        }
-
-        .featured-project::after {
-            content: "";
-            position: absolute;
-            top: -100px;
-            right: -100px;
-            width: 250px;
-            height: 250px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .featured-label {
+        .project-label {
             display: inline-block;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: var(--text);
             color: white;
-            padding: 6px 14px;
-            border-radius: 6px;
-            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.7rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
         }
 
-        .featured-project h3 {
-            font-family: 'Newsreader', Georgia, serif;
-            font-size: 2rem;
-            font-weight: 500;
-            color: #fff;
-            margin-bottom: 16px;
-            font-style: italic;
+        .project-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
         }
 
-        .featured-project .tagline {
-            color: var(--primary-light);
-            font-size: 1.1rem;
-            font-weight: 500;
-            margin-bottom: 20px;
-        }
-
-        .featured-project p {
-            color: var(--text-light);
-            font-size: 1.05rem;
-            line-height: 1.8;
+        .project-tagline {
+            font-size: 0.95rem;
+            color: var(--text-muted);
             margin-bottom: 16px;
         }
 
-        .featured-stats {
+        .project-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .project-stats {
             display: flex;
             gap: 24px;
-            flex-wrap: wrap;
-            margin: 24px 0;
-            padding: 20px 0;
-            border-top: 1px solid rgba(255,255,255,0.06);
-            border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-
-        .stat {
-            text-align: left;
+            padding: 16px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin: 16px 0;
         }
 
         .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-light);
+            font-weight: 600;
+            color: var(--text);
         }
 
         .stat-label {
-            font-size: 0.85rem;
-            color: var(--gray);
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
 
-        .featured-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark, #4f46e5));
+        .project-link {
+            display: inline-block;
+            background: var(--accent);
             color: white;
-            padding: 14px 24px;
-            border-radius: 10px;
+            padding: 10px 20px;
+            border-radius: 6px;
             text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .project-link:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Experience item */
+        .experience-item {
+            margin-bottom: 24px;
+        }
+
+        .experience-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+
+        .experience-title {
             font-weight: 600;
+            color: var(--text);
+        }
+
+        .experience-company {
+            color: var(--text-secondary);
+        }
+
+        .experience-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .experience-desc {
+            color: var(--text-secondary);
             font-size: 0.95rem;
-            transition: all 0.3s ease;
             margin-top: 8px;
         }
 
-        .featured-link:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
-        }
-
-        /* Time markers */
-        .time-marker {
-            display: inline-flex;
-            align-items: center;
+        /* Skills */
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
-            background: rgba(99, 102, 241, 0.1);
-            padding: 4px 14px;
-            border-radius: 100px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--primary-light);
-            margin-right: 8px;
         }
 
-        /* Skills as woven text */
-        .skills-narrative {
-            background: var(--dark-lighter);
-            border-radius: 16px;
-            padding: 32px;
-            margin-top: 40px;
-        }
-
-        .skills-narrative h3 {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--gray);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 16px;
-        }
-
-        .skills-narrative p {
-            font-size: 1rem;
-            line-height: 2;
-            color: var(--text-light);
-            margin: 0;
-        }
-
-        .skills-narrative p span {
-            display: inline-block;
-            background: rgba(99, 102, 241, 0.15);
-            color: var(--primary-light);
-            padding: 2px 10px;
+        .skill-tag {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
             border-radius: 4px;
-            font-weight: 500;
-            margin: 2px 4px 2px 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
         }
 
         /* Footer */
-        .footer {
+        footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
             text-align: center;
-            margin-top: 80px;
-            padding-top: 40px;
-            border-top: 1px solid rgba(255,255,255,0.06);
         }
 
-        .footer p {
-            color: var(--gray);
-            font-size: 0.9rem;
-        }
-
-        .footer-quote {
-            font-family: 'Newsreader', Georgia, serif;
-            font-style: italic;
-            font-size: 1.1rem;
-            color: var(--text-light);
-            margin-bottom: 16px;
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
         }
 
         /* Responsive */
         @media (max-width: 640px) {
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-            
-            .hero-subtitle {
-                font-size: 1.2rem;
-            }
-            
-            .chapter-opening {
-                font-size: 1.4rem;
-            }
-            
-            .chapter p {
-                font-size: 1rem;
-            }
-            
             .container {
-                padding: 40px 20px 80px;
+                padding: 40px 20px 60px;
             }
             
-            .featured-project {
-                padding: 28px 24px;
+            h1 {
+                font-size: 1.75rem;
             }
             
-            .featured-project h3 {
-                font-size: 1.5rem;
-            }
-            
-            .featured-stats {
+            .contact-links {
                 flex-direction: column;
-                gap: 16px;
+                gap: 8px;
+            }
+            
+            .project-stats {
+                flex-direction: column;
+                gap: 12px;
             }
         }
 
         @media print {
             body {
+                font-size: 11pt;
+            }
+            
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .project-link {
+                border: 1px solid var(--text);
                 background: white;
-                color: #1e293b;
-            }
-            
-            .ambient, .grain {
-                display: none;
-            }
-            
-            .hero h1, .hero-subtitle, .chapter-opening {
-                color: #1e293b;
-                -webkit-text-fill-color: #1e293b;
-            }
-            
-            .callout, .featured-project {
-                background: #f1f5f9;
-                border-color: #e2e8f0;
+                color: var(--text);
             }
         }
     </style>
 </head>
 <body>
-    <div class="ambient"></div>
-    <div class="grain"></div>
-
     <div class="container">
-        <!-- Hero -->
-        <header class="hero">
-            <span class="hero-label">✦ Currently Open to New Opportunities</span>
+        <header>
+            <span class="status">Open to Opportunities</span>
             <h1>Larry Foulkrod</h1>
-            <p class="hero-subtitle">Building the future, one team at a time</p>
-            <p class="hero-location">Austin, Texas</p>
-            
-            <div class="contact-bar">
-                <a href="mailto:lefoulkrod@gmail.com" class="contact-link">📧 lefoulkrod@gmail.com</a>
-                <a href="tel:+15128266700" class="contact-link">📱 (512) 826-6700</a>
-                <a href="https://linkedin.com/in/larryfoulkrod" target="_blank" class="contact-link">LinkedIn</a>
-                <a href="https://github.com/lefoulkrod" target="_blank" class="contact-link">GitHub</a>
+            <p class="tagline">Director of Software Engineering</p>
+            <p class="location">Austin, Texas</p>
+            <div class="contact-links">
+                <a href="mailto:lefoulkrod@gmail.com">lefoulkrod@gmail.com</a>
+                <span style="color: var(--border);">|</span>
+                <a href="tel:+15128266700">(512) 826-6700</a>
+                <span style="color: var(--border);">|</span>
+                <a href="https://linkedin.com/in/larryfoulkrod" target="_blank">LinkedIn</a>
+                <span style="color: var(--border);">|</span>
+                <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
             </div>
         </header>
 
-        <!-- Narrative -->
-        <article class="narrative">
-            <!-- Opening -->
-            <section class="chapter">
-                <p class="chapter-opening">
-                    "Twenty years ago, I wrote my first line of code for a paycheck. 
-                    I haven't stopped learning since."
-                </p>
-                
+        <section>
+            <h2>About</h2>
+            <div class="narrative">
                 <p>
-                    I'm a builder at heart. Not just of software, but of teams, of trust, of spaces where 
-                    people can do their best work. Over two decades, I've grown from a developer writing 
-                    financial applications in classic ASP to a technical leader steering the architecture 
-                    of enterprise SaaS platforms.
+                    I'm a builder at heart—not just of software, but of teams, trust, and environments where 
+                    people can do their best work. Over twenty years, I've grown from a developer writing 
+                    financial applications to a technical leader steering the architecture of enterprise SaaS platforms.
                 </p>
-                
                 <p>
-                    The through-line? <em>Curiosity</em>. Every role has been an opportunity to ask: 
-                    <strong>"What if we did it differently?"</strong> Sometimes that meant championing 
-                    new technologies. Sometimes it meant building bridges between teams that weren't 
-                    talking to each other. Always it meant pushing beyond the comfortable.
-                </p>
-            </section>
-
-            <!-- The Agentic AI Story -->
-            <section class="chapter">
-                <div class="callout">
-                    <div class="callout-title">🚀 Most Recent Initiative</div>
-                    <p>
-                        In 2024, I pitched an idea at an internal hackathon: <strong>what if our SaaS product 
-                        could act autonomously on behalf of users?</strong> The concept was agentic AI—an 
-                        assistant that could navigate complexity, make decisions, and execute multi-step workflows. 
-                        I won sponsorship, formed a team from across the organization, and drove the effort 
-                        from a slide deck to our first customer preview release. It was the first agentic 
-                        experience ever integrated into our product portfolio.
-                    </p>
-                </div>
-                
-                <p>
-                    This wasn't my first rodeo, but it might have been the most rewarding. Pitching an idea, 
-                    convincing leadership to bet on it, assembling a team, and actually <em>shipping</em>—that's 
-                    the full arc of technical leadership. The technology was exciting, but the real achievement 
-                    was organizational: getting people to believe in something that didn't exist yet, then 
-                    making it real together.
-                </p>
-            </section>
-
-            <!-- COMPUTRON_9000 Featured Section -->
-            <section class="featured-project">
-                <span class="featured-label">🤖 Personal Project</span>
-                <h3>COMPUTRON_9000</h3>
-                <p class="tagline">My attempt to build my own agentic AI personal assistant</p>
-                
-                <p>
-                    When I started exploring agentic AI at work, I wanted to truly understand it from the inside out. 
-                    So I built COMPUTRON_9000—an open-source personal AI assistant that can browse the web, 
-                    interact with applications, and complete complex tasks on my behalf.
-                </p>
-                
-                <p>
-                    This wasn't just a side project. It was a <em>learning laboratory</em>. Every design decision—how 
-                    agents plan, how they recover from failures, how they maintain context over long-running tasks—gave 
-                    me insights I brought back to my day job. The code is public, the tests are automated, and 
-                    I'm still iterating.
-                </p>
-
-                <div class="featured-stats">
-                    <div class="stat">
-                        <div class="stat-value">41/41</div>
-                        <div class="stat-label">Browser automation tests passed</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value">100%</div>
-                        <div class="stat-label">Test coverage on core flows</div>
-                    </div>
-                    <div class="stat">
-                        <div class="stat-value">Open Source</div>
-                        <div class="stat-label">MIT licensed on GitHub</div>
-                    </div>
-                </div>
-                
-                <a href="https://github.com/lefoulkrod/computron_9000" target="_blank" class="featured-link">
-                    <span>View the Code on GitHub →</span>
-                </a>
-            </section>
-
-            <!-- Leadership Journey -->
-            <section class="chapter">
-                <p class="chapter-opening">
-                    "Leadership isn't about having all the answers. 
-                    It's about asking the right questions."
-                </p>
-                
-                <p>
-                    <span class="time-marker">2023 – Present</span>
-                    As <strong>Director of Software Engineering at SolarWinds</strong>, I've learned that 
-                    the hardest problems aren't technical—they're human. How do you align multiple teams 
-                    around a shared technical vision? How do you mentor architects while still staying 
-                    close enough to the code to be credible? I've found that showing up, listening, and 
-                    rolling up my sleeves goes further than any org chart.
-                </p>
-                
-                <p>
-                    <span class="time-marker">2018 – 2024</span>
-                    My years as <strong>Principal Architect</strong> taught me to think in systems. I led 
-                    our organization through the adoption of federated GraphQL, which sounds like a technology 
-                    decision but was really a people decision. It required convincing teams to think 
-                    differently about how they built software, then supporting them through the transition. 
-                    The architecture was the easy part; the culture change was the real work.
-                </p>
-                
-                <p>
-                    <span class="time-marker">Earlier Chapters</span>
-                    Before SolarWinds, I spent time as a consultant at <strong>Sogeti</strong>, where I 
-                    learned to parachute into unfamiliar teams and deliver value fast. At <strong>Dell</strong>, 
-                    I cut my teeth on enterprise-scale development. Going back further, I spent eight years 
-                    at <strong>National Financial Partners</strong> building financial services applications—my 
-                    bootcamp for understanding how software serves real business needs.
-                </p>
-            </section>
-
-            <!-- What Drives Me -->
-            <section class="chapter">
-                <p class="chapter-opening">
-                    "I believe the best technology is invisible— 
-                    it just works, and people trust it."
-                </p>
-                
-                <p>
-                    That belief has driven me toward <em>developer experience</em>, toward <em>platform thinking</em>, 
-                    and most recently toward <em>AI that augments human capability</em>. I'm not interested in 
-                    technology for its own sake. I'm interested in technology that makes people's lives better, 
-                    work more meaningful, and teams more effective.
-                </p>
-                
-                <p>
-                    I've also learned that I'm at my best when I'm <strong>building something new</strong>. 
-                    Whether it's the agentic AI initiative at work, or COMPUTRON_9000 at home—I'm drawn to 
-                    greenfield work where the constraints aren't yet set and the possibilities are still open.
-                </p>
-            </section>
-
-            <!-- Education -->
-            <section class="chapter">
-                <p>
-                    My path wasn't traditional. I earned a <strong>B.S. in Physics from Texas State University</strong> 
-                    while working full-time as a software developer—graduating with honors in 2005. That experience 
-                    taught me something valuable: <em>you can build deep expertise while still shipping real work</em>. 
-                    It's a lesson I carry into every role since.
-                </p>
-            </section>
-
-            <!-- Skills (woven) -->
-            <div class="skills-narrative">
-                <h3>Technologies I Work With</h3>
-                <p>
-                    I'm a polyglot by necessity and curiosity. Most recently: <span>Agentic AI</span> 
-                    <span>LLM Integration</span> and <span>GraphQL</span>. In the SaaS world: 
-                    <span>TypeScript</span> <span>Angular</span> <span>React</span> <span>Node.js</span>. 
-                    I've built on <span>AWS</span> and <span>Azure</span>, worked deeply in 
-                    <span>C#/.NET</span>, and prototype in <span>Python</span> when I need to move fast. 
-                    But honestly? <em>The stack matters less than the team and the problem.</em>
+                    The through-line has been <em>curiosity</em>. Every role has been an opportunity to ask: 
+                    "What if we did it differently?" Sometimes that meant championing new technologies. 
+                    Sometimes it meant building bridges between teams that weren't talking to each other. 
+                    Always it meant pushing beyond the comfortable.
                 </p>
             </div>
+        </section>
 
-            <!-- Footer -->
-            <footer class="footer">
-                <p class="footer-quote">
-                    "Always building. Always learning. Always looking for the next mountain."
+        <section>
+            <h2>Recent Work</h2>
+            <div class="callout">
+                <div class="callout-title">Agentic AI Initiative — 2024</div>
+                <p>
+                    I pitched an idea at an internal hackathon: what if our SaaS product could act 
+                    autonomously on behalf of users? The concept was agentic AI—an assistant that could 
+                    navigate complexity, make decisions, and execute multi-step workflows. I won sponsorship, 
+                    formed a team from across the organization, and drove the effort from a slide deck to 
+                    our first customer preview release. It was the first agentic experience ever integrated 
+                    into our product portfolio.
                 </p>
-                <p>References available upon request</p>
-            </footer>
-        </article>
+            </div>
+            
+            <div class="narrative">
+                <p>
+                    Pitching an idea, convincing leadership to bet on it, assembling a team, and actually 
+                    shipping—that's the full arc of technical leadership. The technology was exciting, but 
+                    the real achievement was organizational: getting people to believe in something that 
+                    didn't exist yet, then making it real together.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Personal Project</h2>
+            <div class="project-card">
+                <span class="project-label">Open Source</span>
+                <h3>COMPUTRON_9000</h3>
+                <p class="project-tagline">My attempt to build my own agentic AI personal assistant</p>
+                <p>
+                    When I started exploring agentic AI at work, I wanted to truly understand it from the 
+                    inside out. So I built COMPUTRON_9000—an open-source personal AI assistant that can 
+                    browse the web, interact with applications, and complete complex tasks autonomously.
+                </p>
+                <p>
+                    This wasn't just a side project. It was a learning laboratory. Every design decision—how 
+                    agents plan, how they recover from failures, how they maintain context over long-running 
+                    tasks—gave me insights I brought back to my day job.
+                </p>
+                <div class="project-stats">
+                    <div>
+                        <span class="stat-value">41/41</span>
+                        <span class="stat-label"> browser automation tests passed</span>
+                    </div>
+                    <div>
+                        <span class="stat-value">100%</span>
+                        <span class="stat-label"> test coverage on core flows</span>
+                    </div>
+                </div>
+                <a href="https://github.com/lefoulkrod/computron_9000" target="_blank" class="project-link">View on GitHub</a>
+            </div>
+        </section>
+
+        <section>
+            <h2>Experience</h2>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">Director of Software Engineering</span>
+                        <span class="experience-company"> at SolarWinds</span>
+                    </div>
+                    <span class="experience-date">2023 – Present</span>
+                </div>
+                <p class="experience-desc">
+                    Leading multiple engineering teams through technical vision and execution. 
+                    The hardest problems aren't technical—they're human.
+                </p>
+            </div>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">Principal Architect</span>
+                        <span class="experience-company"> at SolarWinds</span>
+                    </div>
+                    <span class="experience-date">2018 – 2024</span>
+                </div>
+                <p class="experience-desc">
+                    Led the organization through the adoption of federated GraphQL. The architecture 
+                    was the easy part; the culture change was the real work.
+                </p>
+            </div>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">Senior Manager, Consultant</span>
+                        <span class="experience-company"> at Sogeti</span>
+                    </div>
+                    <span class="experience-date">2017 – 2018</span>
+                </div>
+                <p class="experience-desc">
+                    Learned to parachute into unfamiliar teams and deliver value fast.
+                </p>
+            </div>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">Principal Software Developer</span>
+                        <span class="experience-company"> at Dell</span>
+                    </div>
+                    <span class="experience-date">2014 – 2016</span>
+                </div>
+                <p class="experience-desc">
+                    Cut my teeth on enterprise-scale development.
+                </p>
+            </div>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">Senior Developer</span>
+                        <span class="experience-company"> at National Financial Partners</span>
+                    </div>
+                    <span class="experience-date">1999 – 2007</span>
+                </div>
+                <p class="experience-desc">
+                    Eight years building financial services applications—my bootcamp for understanding 
+                    how software serves real business needs.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Education</h2>
+            <div class="experience-item">
+                <div class="experience-header">
+                    <div>
+                        <span class="experience-title">B.S. Physics</span>
+                        <span class="experience-company"> at Texas State University</span>
+                    </div>
+                    <span class="experience-date">2005</span>
+                </div>
+                <p class="experience-desc">
+                    Graduated with honors while working full-time as a software developer.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Technologies</h2>
+            <div class="skills-list">
+                <span class="skill-tag">Agentic AI</span>
+                <span class="skill-tag">LLM Integration</span>
+                <span class="skill-tag">GraphQL</span>
+                <span class="skill-tag">TypeScript</span>
+                <span class="skill-tag">Angular</span>
+                <span class="skill-tag">React</span>
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">C#/.NET</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">AWS</span>
+                <span class="skill-tag">Azure</span>
+            </div>
+        </section>
+
+        <footer>
+            <p>References available upon request</p>
+        </footer>
     </div>
 </body>
 </html>
