@@ -45,69 +45,65 @@
 
         /* Header */
         header {
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
             margin-bottom: 48px;
             padding-bottom: 32px;
             border-bottom: 1px solid var(--border);
         }
 
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
         .profile-photo {
-            width: 80px;
-            height: 80px;
+            width: 100px;
+            height: 100px;
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
-            display: block;
-        }
-
-        .header-content {
-            flex: 1;
-            padding-top: 0;
-        }
-
-        .header-content h1 {
-            margin-top: 0;
         }
 
         h1 {
-            font-size: 1.75rem;
+            font-size: 2rem;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 2px;
+            margin-bottom: 4px;
             letter-spacing: -0.5px;
             line-height: 1.2;
         }
 
         .tagline {
-            font-size: 0.95rem;
+            font-size: 1rem;
             color: var(--text-secondary);
             font-weight: 400;
-            margin-bottom: 4px;
-        }
-
-        .location {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 12px;
         }
 
         .contact-links {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 8px 16px;
         }
 
         .contact-links a {
             color: var(--text-secondary);
             text-decoration: none;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             transition: color 0.2s;
         }
 
         .contact-links a:hover {
             color: var(--accent);
+        }
+
+        .contact-links .separator {
+            color: var(--border);
         }
 
         /* Sections */
@@ -290,19 +286,15 @@
                 padding: 40px 20px 60px;
             }
             
-            header {
-                flex-direction: column;
+            .header-top {
+                flex-direction: column-reverse;
                 align-items: center;
                 text-align: center;
             }
             
             .profile-photo {
-                width: 100px;
-                height: 100px;
-            }
-            
-            .header-content {
-                padding-top: 0;
+                width: 120px;
+                height: 120px;
             }
             
             h1 {
@@ -335,20 +327,23 @@
 <body>
     <div class="container">
         <header>
-            <img src="profile.jpg" alt="Larry Foulkrod" class="profile-photo">
-            <div class="header-content">
-                <h1>Larry Foulkrod</h1>
-                <p class="tagline">Director of Software Engineering</p>
-                <p class="location">Austin, Texas</p>
-                <div class="contact-links">
-                    <a href="mailto:lefoulkrod@gmail.com">lefoulkrod@gmail.com</a>
-                    <span style="color: var(--border);">|</span>
-                    <a href="tel:+15128266700">(512) 826-6700</a>
-                    <span style="color: var(--border);">|</span>
-                    <a href="https://linkedin.com/in/larryfoulkrod" target="_blank">LinkedIn</a>
-                    <span style="color: var(--border);">|</span>
-                    <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
+            <div class="header-top">
+                <div class="header-text">
+                    <h1>Larry Foulkrod</h1>
+                    <p class="tagline">Director of Software Engineering</p>
                 </div>
+                <img src="profile.jpg" alt="Larry Foulkrod" class="profile-photo">
+            </div>
+            <div class="contact-links">
+                <a href="mailto:lefoulkrod@gmail.com">lefoulkrod@gmail.com</a>
+                <span class="separator">|</span>
+                <a href="tel:+15128266700">(512) 826-6700</a>
+                <span class="separator">|</span>
+                <span>Austin, Texas</span>
+                <span class="separator">|</span>
+                <a href="https://linkedin.com/in/larryfoulkrod" target="_blank">LinkedIn</a>
+                <span class="separator">|</span>
+                <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
             </div>
         </header>
 
