@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chromatic Chase Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        html, body {
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+        #gameContainer {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(100, 100, 255, 0.3);
+            max-width: 100vw;
+            max-height: 100vh;
+        }
+        canvas { display: block; touch-action: none; }
+        @media (max-width: 850px) {
+            #gameContainer {
+                border-radius: 0;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+            }
+            canvas {
+                width: 100vw !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+            }
+        }
+        #ui {
+            position: absolute; top: 15px; left: 15px; color: white;
+            font-size: 18px; text-shadow: 0 0 10px rgba(255,255,255,0.5); z-index: 10;
+            line-height: 1.6;
+        }
+        #score { font-weight: bold; font-size: 22px; }
+        #levelBadge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 5px 15px; border-radius: 20px; font-size: 14px; display: inline-block;
+            margin-top: 5px;
+        }
+        .color-indicator {
+            position: absolute; top: 15px; right: 15px;
+            width: 50px; height: 50px; border-radius: 50%;
+            border: 3px solid white; box-shadow: 0 0 20px currentColor;
+            transition: all 0.3s; z-index: 10;
+        }
+        .color-timer-ring {
+            position: absolute; top: 10px; right: 10px;
+            width: 60px; height: 60px; z-index: 9;
+            pointer-events: none;
+        }
+        .lives-container {
+            position: absolute; top: 80px; right: 15px;
+            display: flex; gap: 8px; z-index: 10;
+        }
+        .heart {
+            font-size: 28px; transition: all 0.3s;
+            filter: drop-shadow(0 0 5px #ff6b6b);
+        }
+        .heart.lost { filter: grayscale(1) opacity(0.3); transform: scale(0.8); }
+        #instructions {
+            position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+            color: rgba(255,255,255,0.5); font-size: 12px; text-align: center;
+        }
+        #powerupIndicator {
+            position: absolute; top: 130px; right: 15px;
+            font-size: 24px; z-index: 10; opacity: 0; transition: opacity 0.3s;
+        }
+        #overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; justify-content: center;
+            align-items: center; z-index: 30;
+        }
+        .overlay-content {
+            text-align: center; color: white; padding: 40px;
+            background: linear-gradient(135deg, rgba(50,50,100,0.8), rgba(30,30,60,0.8));
+            border-radius: 20px; border: 2px solid rgba(255,255,255,0.2);
+            max-width: 420px;
+        }
+        .overlay-content h1 {
+            font-size: 42px; margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .overlay-content h2 { font-size: 28px; margin-bottom: 15px; color: #48dbfb; }
+        .overlay-content p { color: #aaa; margin-bottom: 25px; line-height: 1.6; }
+        .stat-row {
+            display: flex; justify-content: space-between; padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-row span:last-child { color: #feca57; font-weight: bold; }
+        .btn {
+            padding: 15px 40px; font-size: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none; border-radius: 30px; color: white; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s; margin: 5px;
+        }
+        .btn:hover { transform: scale(1.1); box-shadow: 0 0 30px rgba(102,126,234,0.6); }
+        .btn-green { background: linear-gradient(135deg, #1dd1a1, #10ac84); }
+        .powerup-info {
+            display: inline-block; padding: 8px 15px; border-radius: 15px;
+            margin: 5px; font-size: 13px; border: 1px solid;
+        }
+        .powerup-info.shield { border-color: #48dbfb; color: #48dbfb; }
+        .powerup-info.slow { border-color: #feca57; color: #feca57; }
+        .powerup-info.magnet { border-color: #ff9ff3; color: #ff9ff3; }
+        .level-up-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 48px; font-weight: bold; color: #feca57;
+            text-shadow: 0 0 30px rgba(254,202,87,0.8);
+            opacity: 0; z-index: 25; pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        #pauseOverlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; justify-content: center;
+            align-items: center; z-index: 28;
+        }
+        #pauseOverlay h2 { color: white; font-size: 48px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+        #pauseOverlay p { color: #aaa; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div id="ui">
+            <div id="score">Score: 0</div>
+            <div id="levelBadge">Level 1</div>
+            <div id="highScore">Best: 0</div>
+            <div id="nextLevel" style="font-size:12px;color:#1dd1a1;margin-top:5px;"></div>
+        </div>
+        
+        <div class="color-indicator" id="colorIndicator"></div>
+        <canvas class="color-timer-ring" id="timerRing" width="60" height="60"></canvas>
+        <div class="lives-container" id="livesContainer"></div>
+        <div id="powerupIndicator"></div>
+        
+        <div id="instructions">🖱️ Drag to move • Collect YOUR color • ❤️ Lives • P to pause</div>
+        
+        <div class="level-up-text" id="levelUpText">⬆️ LEVEL UP!</div>
+        
+        <div id="pauseOverlay">
+            <div style="text-align:center;">
+                <h2>⏸️ PAUSED</h2>
+                <p>Press P or ESC to resume</p>
+            </div>
+        </div>
+        
+        <div id="overlay">
+            <div class="overlay-content" id="overlayContent">
+                <h1>🎨 Chromatic Chase Pro</h1>
+                <p>Chase blobs of YOUR color • Avoid wrong ones!</p>
+                
+                <div style="margin: 20px 0;">
+                    <span class="powerup-info shield">🛡️ Shield - Block wrong hit</span>
+                    <span class="powerup-info slow">🐢 Slow - Slows blobs</span>
+                    <span class="powerup-info magnet">🧲 Magnet - Pulls good blobs</span>
+                </div>
+                
+                <p style="font-size:13px;color:#888;">Levels increase difficulty • Earn extra lives!</p>
+                
+                <button class="btn btn-green" id="startBtn">▶️ START GAME</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── AUDIO ENGINE ────────────────────────────────────────────
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+        function playSound(freq, type, duration, vol = 0.15) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+        function sfxCollect(combo) {
+            const base = 440 + combo * 40;
+            playSound(base, 'sine', 0.15, 0.12);
+            playSound(base * 1.5, 'sine', 0.1, 0.06);
+        }
+        function sfxHit() {
+            playSound(150, 'sawtooth', 0.3, 0.15);
+            playSound(80, 'square', 0.2, 0.1);
+        }
+        function sfxLevelUp() {
+            [523, 659, 784, 1047].forEach((f, i) => {
+                setTimeout(() => playSound(f, 'sine', 0.2, 0.12), i * 100);
+            });
+        }
+        function sfxPowerup() {
+            playSound(880, 'sine', 0.1, 0.1);
+            setTimeout(() => playSound(1100, 'sine', 0.15, 0.1), 80);
+        }
+        function sfxGameOver() {
+            [400, 350, 300, 200].forEach((f, i) => {
+                setTimeout(() => playSound(f, 'sawtooth', 0.3, 0.1), i * 150);
+            });
+        }
+        function sfxColorChange() {
+            playSound(660, 'triangle', 0.08, 0.08);
+        }
+
+        // ─── CANVAS & DOM ────────────────────────────────────────────
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const timerRingCanvas = document.getElementById('timerRing');
+        const timerRingCtx = timerRingCanvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const overlayContent = document.getElementById('overlayContent');
+        const scoreEl = document.getElementById('score');
+        const levelBadge = document.getElementById('levelBadge');
+        const highScoreEl = document.getElementById('highScore');
+        const livesContainer = document.getElementById('livesContainer');
+        const colorIndicator = document.getElementById('colorIndicator');
+        const powerupIndicator = document.getElementById('powerupIndicator');
+        const nextLevelEl = document.getElementById('nextLevel');
+        const levelUpText = document.getElementById('levelUpText');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+
+        // ─── CONSTANTS ───────────────────────────────────────────────
+        const COLORS = [
+            { name: 'Red',    hex: '#ff6b6b', rgb: [255, 107, 107] },
+            { name: 'Yellow', hex: '#feca57', rgb: [254, 202,  87] },
+            { name: 'Blue',   hex: '#48dbfb', rgb: [ 72, 219, 251] },
+            { name: 'Pink',   hex: '#ff9ff3', rgb: [255, 159, 243] },
+            { name: 'Green',  hex: '#1dd1a1', rgb: [ 29, 209, 161] },
+            { name: 'Purple', hex: '#a55eea', rgb: [165,  94, 234] }
+        ];
+
+        const LEVELS = [
+            { name: 'Beginner',  scoreTarget: 100,  blobSpeed: 1,   spawnRate: 0.020, colorChangeSpeed: 260, colors: 3, chaserChance: 0,    zigChance: 0   },
+            { name: 'Easy',      scoreTarget: 250,  blobSpeed: 1.2, spawnRate: 0.025, colorChangeSpeed: 230, colors: 3, chaserChance: 0.05, zigChance: 0   },
+            { name: 'Normal',    scoreTarget: 450,  blobSpeed: 1.5, spawnRate: 0.030, colorChangeSpeed: 200, colors: 4, chaserChance: 0.10, zigChance: 0.05 },
+            { name: 'Hard',      scoreTarget: 700,  blobSpeed: 1.8, spawnRate: 0.038, colorChangeSpeed: 170, colors: 4, chaserChance: 0.15, zigChance: 0.10 },
+            { name: 'Expert',    scoreTarget: 1000, blobSpeed: 2.2, spawnRate: 0.045, colorChangeSpeed: 140, colors: 5, chaserChance: 0.20, zigChance: 0.15 },
+            { name: 'Master',   scoreTarget: 1400, blobSpeed: 2.6, spawnRate: 0.055, colorChangeSpeed: 115, colors: 5, chaserChance: 0.25, zigChance: 0.20 },
+            { name: 'Legend',    scoreTarget: 2000, blobSpeed: 3.0, spawnRate: 0.065, colorChangeSpeed: 95,  colors: 6, chaserChance: 0.30, zigChance: 0.25 },
+            { name: 'Ultimate', scoreTarget: 3000, blobSpeed: 3.5, spawnRate: 0.075, colorChangeSpeed: 80,  colors: 6, chaserChance: 0.35, zigChance: 0.30 },
+            { name: 'Impossible',scoreTarget:5000, blobSpeed: 4.0, spawnRate: 0.090, colorChangeSpeed: 65,  colors: 6, chaserChance: 0.40, zigChance: 0.35 },
+        ];
+
+        // ─── GAME STATE ──────────────────────────────────────────────
+        let state = {
+            player: {
+                x: 400, y: 300, radius: 25, colorIndex: 0,
+                targetX: 400, targetY: 300, trail: [],
+                invincible: 0, // frames of invincibility remaining
+                squash: 1,     // squash/stretch factor
+            },
+            blobs: [], particles: [], backgroundBlobs: [],
+            powerups: [], scorePopups: [],
+            score: 0, level: 0, lives: 3, maxLives: 5,
+            gameRunning: false, gameStarted: false, paused: false,
+            combo: 0, comboTimer: 0, colorChangeTimer: 0,
+            shield: false, slow: false, magnet: false,
+            slowTimer: 0, magnetTimer: 0,
+            highScore: parseInt(localStorage.getItem('ccProHighScore')) || 0,
+            totalScoreEver: parseInt(localStorage.getItem('ccProTotal')) || 0,
+            gamesPlayed: parseInt(localStorage.getItem('ccProGames')) || 0,
+            levelScore: 0,
+            screenShake: 0,
+            flashAlpha: 0,
+            flashColor: '#ffffff',
+            time: 0,
+        };
+
+        // ─── STARS (background) ──────────────────────────────────────
+        let stars = [];
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 80; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 0.5,
+                    twinkle: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.02 + 0.01,
+                });
+            }
+        }
+
+        function initBackgroundBlobs() {
+            state.backgroundBlobs = [];
+            for (let i = 0; i < 25; i++) {
+                state.backgroundBlobs.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 40 + 15,
+                    colorIndex: Math.floor(Math.random() * 6),
+                    speed: Math.random() * 0.4 + 0.1,
+                    angle: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.08 + 0.02
+                });
+            }
+        }
+
+        // ─── SPAWNING ─────────────────────────────────────────────────
+        function spawnBlob() {
+            const level = LEVELS[Math.min(state.level, LEVELS.length - 1)];
+            const colorsToUse = level.colors;
+            const margin = 60;
+            const side = Math.floor(Math.random() * 4);
+            let x, y;
+            switch(side) {
+                case 0: x = Math.random() * canvas.width; y = -margin; break;
+                case 1: x = canvas.width + margin; y = Math.random() * canvas.height; break;
+                case 2: x = Math.random() * canvas.width; y = canvas.height + margin; break;
+                case 3: x = -margin; y = Math.random() * canvas.height; break;
+            }
+
+            let speed = (Math.random() * 1.2 + 0.8) * level.blobSpeed;
+            if (state.slow) speed *= 0.5;
+
+            const angle = Math.atan2(canvas.height/2 - y + (Math.random() - 0.5) * 250,
+                                      canvas.width/2 - x + (Math.random() - 0.5) * 250);
+
+            // Determine blob type
+            let blobType = 'normal';
+            const roll = Math.random();
+            if (roll < level.chaserChance) blobType = 'chaser';
+            else if (roll < level.chaserChance + level.zigChance) blobType = 'zigzag';
+
+            const radius = blobType === 'chaser' ? 18 : (blobType === 'zigzag' ? 14 : Math.random() * 10 + 14);
+
+            state.blobs.push({
+                x, y, radius,
+                colorIndex: Math.floor(Math.random() * colorsToUse),
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                baseSpeed: speed,
+                pulse: Math.random() * Math.PI * 2,
+                pulseSpeed: Math.random() * 0.1 + 0.05,
+                type: blobType,
+                zigTimer: 0,
+                zigDir: Math.random() < 0.5 ? 1 : -1,
+            });
+        }
+
+        function spawnPowerup(type) {
+            const x = Math.random() * (canvas.width - 120) + 60;
+            const y = Math.random() * (canvas.height - 120) + 60;
+            state.powerups.push({ x, y, radius: 18, type, pulse: 0, lifetime: 360 });
+        }
+
+        // ─── PARTICLES & POPUPS ──────────────────────────────────────
+        function createParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i + Math.random() * 0.8;
+                const speed = Math.random() * 6 + 2;
+                state.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: Math.random() * 6 + 2,
+                    color, life: 1,
+                    decay: Math.random() * 0.025 + 0.015,
+                });
+            }
+        }
+
+        function addScorePopup(x, y, text, color) {
+            state.scorePopups.push({
+                x, y, text, color,
+                life: 1, vy: -2,
+            });
+        }
+
+        // ─── UPDATE FUNCTIONS ─────────────────────────────────────────
+        function updatePlayer() {
+            const p = state.player;
+
+            if (state.magnet) {
+                state.blobs.filter(b => b.colorIndex === p.colorIndex)
+                    .forEach(blob => {
+                        const dx = p.x - blob.x;
+                        const dy = p.y - blob.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist > 30) {
+                            blob.vx += (dx / dist) * 0.35;
+                            blob.vy += (dy / dist) * 0.35;
+                        }
+                    });
+            }
+
+            const dx = p.targetX - p.x;
+            const dy = p.targetY - p.y;
+            p.x += dx * 0.14;
+            p.y += dy * 0.14;
+
+            // Clamp to canvas
+            p.x = Math.max(p.radius, Math.min(canvas.width - p.radius, p.x));
+            p.y = Math.max(p.radius, Math.min(canvas.height - p.radius, p.y));
+
+            p.trail.unshift({ x: p.x, y: p.y, alpha: 0.5 });
+            if (p.trail.length > 20) p.trail.pop();
+            p.trail.forEach(t => t.alpha *= 0.87);
+
+            if (p.invincible > 0) p.invincible--;
+            p.squash += (1 - p.squash) * 0.15; // spring back to 1
+        }
+
+        function updateBlobs() {
+            const p = state.player;
+            state.blobs.forEach(blob => {
+                // Chaser blobs steer toward the player
+                if (blob.type === 'chaser') {
+                    const dx = p.x - blob.x;
+                    const dy = p.y - blob.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > 1) {
+                        blob.vx += (dx / dist) * 0.08;
+                        blob.vy += (dy / dist) * 0.08;
+                        // Cap speed
+                        const spd = Math.sqrt(blob.vx * blob.vx + blob.vy * blob.vy);
+                        const maxSpd = blob.baseSpeed * 1.2;
+                        if (spd > maxSpd) {
+                            blob.vx = (blob.vx / spd) * maxSpd;
+                            blob.vy = (blob.vy / spd) * maxSpd;
+                        }
+                    }
+                }
+
+                // Zigzag blobs weave side-to-side
+                if (blob.type === 'zigzag') {
+                    blob.zigTimer++;
+                    if (blob.zigTimer % 30 === 0) blob.zigDir *= -1;
+                    const perpX = -blob.vy;
+                    const perpY = blob.vx;
+                    const perpLen = Math.sqrt(perpX * perpX + perpY * perpY) || 1;
+                    blob.x += (perpX / perpLen) * blob.zigDir * 1.5;
+                    blob.y += (perpY / perpLen) * blob.zigDir * 1.5;
+                }
+
+                blob.x += blob.vx;
+                blob.y += blob.vy;
+                blob.pulse += blob.pulseSpeed;
+
+                if (blob.x < -120 || blob.x > canvas.width + 120 ||
+                    blob.y < -120 || blob.y > canvas.height + 120) {
+                    blob.dead = true;
+                }
+            });
+            state.blobs = state.blobs.filter(b => !b.dead);
+        }
+
+        function updatePowerups() {
+            state.powerups.forEach(p => {
+                p.pulse += 0.08;
+                p.lifetime--;
+                if (p.lifetime <= 0) p.dead = true;
+            });
+            state.powerups = state.powerups.filter(p => !p.dead);
+        }
+
+        function updateParticles() {
+            state.particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                p.vx *= 0.96; p.vy *= 0.96;
+                p.vy += 0.05; // slight gravity
+                p.life -= p.decay;
+            });
+            state.particles = state.particles.filter(p => p.life > 0);
+        }
+
+        function updateScorePopups() {
+            state.scorePopups.forEach(p => {
+                p.y += p.vy;
+                p.vy *= 0.97;
+                p.life -= 0.02;
+            });
+            state.scorePopups = state.scorePopups.filter(p => p.life > 0);
+        }
+
+        function updateBackgroundBlobs() {
+            state.backgroundBlobs.forEach(b => {
+                b.x += Math.cos(b.angle) * b.speed;
+                b.y += Math.sin(b.angle) * b.speed;
+                b.angle += (Math.random() - 0.5) * 0.06;
+                if (b.x < -60) b.x = canvas.width + 60;
+                if (b.x > canvas.width + 60) b.x = -60;
+                if (b.y < -60) b.y = canvas.height + 60;
+                if (b.y > canvas.height + 60) b.y = -60;
+            });
+        }
+
+        function checkCollisions() {
+            const p = state.player;
+            const playerColor = COLORS[p.colorIndex];
+
+            state.blobs.forEach(blob => {
+                const dx = p.x - blob.x;
+                const dy = p.y - blob.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const minDist = p.radius + blob.radius;
+
+                if (dist < minDist) {
+                    if (blob.colorIndex === p.colorIndex) {
+                        // Correct color — collect!
+                        const pts = Math.floor(10 * (1 + state.combo * 0.15));
+                        state.score += pts;
+                        state.combo++;
+                        state.comboTimer = 90;
+                        state.levelScore += pts;
+                        p.squash = 1.3; // squash effect
+                        createParticles(blob.x, blob.y, playerColor.hex, 15);
+                        addScorePopup(blob.x, blob.y - 20, `+${pts}`, playerColor.hex);
+                        sfxCollect(state.combo);
+                        blob.dead = true;
+                        checkLevelUp();
+                    } else {
+                        // Wrong color — damage!
+                        if (p.invincible > 0) {
+                            // Already invincible, just destroy
+                            blob.dead = true;
+                            return;
+                        }
+                        if (state.shield) {
+                            state.shield = false;
+                            createParticles(p.x, p.y, '#48dbfb', 25);
+                            addScorePopup(p.x, p.y - 30, '🛡️ BLOCKED!', '#48dbfb');
+                            sfxCollect(1);
+                            blob.dead = true;
+                        } else {
+                            state.lives--;
+                            state.combo = 0;
+                            p.invincible = 90; // 1.5 seconds of invincibility
+                            p.squash = 0.6;
+                            state.screenShake = 12;
+                            state.flashAlpha = 0.4;
+                            state.flashColor = '#ff6b6b';
+                            createParticles(p.x, p.y, '#ff6b6b', 30);
+                            addScorePopup(p.x, p.y - 30, '💔', '#ff6b6b');
+                            sfxHit();
+                            blob.dead = true;
+                            if (state.lives <= 0) {
+                                gameOver();
+                            }
+                        }
+                    }
+                }
+            });
+            state.blobs = state.blobs.filter(b => !b.dead);
+
+            state.powerups.forEach(pw => {
+                const dx = p.x - pw.x;
+                const dy = p.y - pw.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < p.radius + pw.radius) {
+                    activatePowerup(pw.type);
+                    pw.dead = true;
+                }
+            });
+            state.powerups = state.powerups.filter(pw => !pw.dead);
+        }
+
+        function activatePowerup(type) {
+            createParticles(state.player.x, state.player.y, '#ffffff', 20);
+            state.flashAlpha = 0.2;
+            state.flashColor = '#ffffff';
+            sfxPowerup();
+
+            switch(type) {
+                case 'shield':
+                    state.shield = true;
+                    powerupIndicator.textContent = '🛡️ Shield';
+                    powerupIndicator.style.opacity = '1';
+                    addScorePopup(state.player.x, state.player.y - 40, '🛡️ Shield!', '#48dbfb');
+                    break;
+                case 'slow':
+                    state.slow = true;
+                    state.slowTimer = 300;
+                    powerupIndicator.textContent = '🐢 Slow';
+                    powerupIndicator.style.opacity = '1';
+                    addScorePopup(state.player.x, state.player.y - 40, '🐢 Slow!', '#feca57');
+                    break;
+                case 'magnet':
+                    state.magnet = true;
+                    state.magnetTimer = 300;
+                    powerupIndicator.textContent = '🧲 Magnet';
+                    powerupIndicator.style.opacity = '1';
+                    addScorePopup(state.player.x, state.player.y - 40, '🧲 Magnet!', '#ff9ff3');
+                    break;
+            }
+        }
+
+        function checkLevelUp() {
+            const level = LEVELS[Math.min(state.level, LEVELS.length - 1)];
+            if (state.levelScore >= level.scoreTarget && state.level < LEVELS.length - 1) {
+                state.level++;
+                state.levelScore = 0;
+                state.lives = Math.min(state.lives + 1, state.maxLives);
+
+                state.flashAlpha = 0.5;
+                state.flashColor = '#feca57';
+                sfxLevelUp();
+
+                levelUpText.style.opacity = '1';
+                levelUpText.textContent = `⬆️ LEVEL ${state.level + 1}!`;
+                setTimeout(() => { levelUpText.style.opacity = '0'; }, 2000);
+
+                // Clear all blobs on level up
+                state.blobs.forEach(b => createParticles(b.x, b.y, COLORS[b.colorIndex].hex, 5));
+                state.blobs = [];
+
+                updateLivesDisplay();
+            }
+        }
+
+        // ─── DRAW FUNCTIONS ───────────────────────────────────────────
+        function drawBackground() {
+            // Dark gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bgGrad.addColorStop(0, '#0d0d1a');
+            bgGrad.addColorStop(1, '#1a1a2e');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Stars
+            stars.forEach(s => {
+                s.twinkle += s.speed;
+                const alpha = 0.3 + Math.sin(s.twinkle) * 0.3;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+                ctx.fill();
+            });
+
+            // Background blobs
+            state.backgroundBlobs.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fillStyle = COLORS[b.colorIndex].hex + Math.floor(b.alpha * 255).toString(16).padStart(2, '0');
+                ctx.fill();
+            });
+        }
+
+        function drawVignette() {
+            const gradient = ctx.createRadialGradient(
+                canvas.width/2, canvas.height/2, canvas.height * 0.3,
+                canvas.width/2, canvas.height/2, canvas.height * 0.9
+            );
+            gradient.addColorStop(0, 'transparent');
+            gradient.addColorStop(1, 'rgba(0,0,0,0.5)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawPlayer() {
+            const p = state.player;
+            const color = COLORS[p.colorIndex];
+
+            // Invincibility blink
+            if (p.invincible > 0 && Math.floor(p.invincible / 4) % 2 === 0) return;
+
+            // Trail
+            p.trail.forEach((t, i) => {
+                ctx.beginPath();
+                const r = p.radius * (1 - i / p.trail.length) * 0.5;
+                ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+                ctx.fillStyle = color.hex + Math.floor(t.alpha * 40).toString(16).padStart(2, '0');
+                ctx.fill();
+            });
+
+            // Outer glow
+            const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2);
+            gradient.addColorStop(0, color.hex + '80');
+            gradient.addColorStop(0.5, color.hex + '30');
+            gradient.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 2, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            // Shield ring
+            if (state.shield) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius + 10, 0, Math.PI * 2);
+                ctx.strokeStyle = '#48dbfb';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 4]);
+                ctx.lineDashOffset = -state.time * 2;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Magnet ring
+            if (state.magnet) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius + 60 + Math.sin(state.time * 0.1) * 10, 0, Math.PI * 2);
+                ctx.strokeStyle = '#ff9ff340';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 8]);
+                ctx.lineDashOffset = state.time * 3;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Body with squash/stretch
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            const sx = 1 / p.squash;
+            const sy = p.squash;
+            ctx.scale(sx, sy);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = color.hex;
+            ctx.fill();
+
+            // Eyes
+            ctx.beginPath();
+            ctx.arc(-8, -5, 5, 0, Math.PI * 2);
+            ctx.arc(8, -5, 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+
+            // Pupils (look toward mouse)
+            const lookX = Math.min(Math.max((p.targetX - p.x) * 0.03, -2), 2);
+            const lookY = Math.min(Math.max((p.targetY - p.y) * 0.03, -2), 2);
+            ctx.beginPath();
+            ctx.arc(-8 + lookX, -5 + lookY, 2.5, 0, Math.PI * 2);
+            ctx.arc(8 + lookX, -5 + lookY, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#222';
+            ctx.fill();
+
+            // Mouth
+            ctx.beginPath();
+            ctx.arc(0, 6, 7, 0.1, Math.PI - 0.1);
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawBlobs() {
+            state.blobs.forEach(blob => {
+                const color = COLORS[blob.colorIndex];
+                const pulseRadius = blob.radius + Math.sin(blob.pulse) * 2;
+
+                // Glow
+                const gradient = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, pulseRadius * 1.6);
+                gradient.addColorStop(0, color.hex + '50');
+                gradient.addColorStop(1, 'transparent');
+                ctx.beginPath();
+                ctx.arc(blob.x, blob.y, pulseRadius * 1.6, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                // Body
+                ctx.beginPath();
+                ctx.arc(blob.x, blob.y, pulseRadius, 0, Math.PI * 2);
+                ctx.fillStyle = color.hex;
+                ctx.fill();
+
+                // Highlight
+                ctx.beginPath();
+                ctx.arc(blob.x - pulseRadius * 0.3, blob.y - pulseRadius * 0.3, pulseRadius * 0.25, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.fill();
+
+                // Type indicators
+                if (blob.type === 'chaser') {
+                    // Angry eyebrows
+                    ctx.beginPath();
+                    ctx.moveTo(blob.x - 6, blob.y - 5);
+                    ctx.lineTo(blob.x - 2, blob.y - 3);
+                    ctx.moveTo(blob.x + 6, blob.y - 5);
+                    ctx.lineTo(blob.x + 2, blob.y - 3);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else if (blob.type === 'zigzag') {
+                    // Wavy outline
+                    ctx.beginPath();
+                    ctx.arc(blob.x, blob.y, pulseRadius + 3, 0, Math.PI * 2);
+                    ctx.strokeStyle = color.hex + '60';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineDashOffset = state.time * 3;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            });
+        }
+
+        function drawPowerups() {
+            state.powerups.forEach(p => {
+                const typeInfo = {
+                    shield: { emoji: '🛡️', color: '#48dbfb' },
+                    slow:   { emoji: '🐢', color: '#feca57' },
+                    magnet: { emoji: '🧲', color: '#ff9ff3' }
+                };
+                const info = typeInfo[p.type] || typeInfo.shield;
+                const scale = 1 + Math.sin(p.pulse) * 0.15;
+                const fadeAlpha = p.lifetime < 60 ? p.lifetime / 60 : 1;
+
+                ctx.globalAlpha = fadeAlpha;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * 1.8 * scale, 0, Math.PI * 2);
+                ctx.fillStyle = info.color + '20';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * scale, 0, Math.PI * 2);
+                ctx.strokeStyle = info.color;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.font = `${20 * scale}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'white';
+                ctx.fillText(info.emoji, p.x, p.y);
+
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function drawParticles() {
+            state.particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
+                ctx.fillStyle = p.color + Math.floor(p.life * 255).toString(16).padStart(2, '0');
+                ctx.fill();
+            });
+        }
+
+        function drawScorePopups() {
+            state.scorePopups.forEach(p => {
+                ctx.font = 'bold 18px Arial';
+                ctx.textAlign = 'center';
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        function drawCombo() {
+            if (state.combo > 1 && state.comboTimer > 0) {
+                const alpha = Math.min(state.comboTimer / 30, 1);
+                ctx.font = 'bold 36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = `rgba(254, 202, 87, ${alpha})`;
+                ctx.shadowColor = 'rgba(254, 202, 87, 0.5)';
+                ctx.shadowBlur = 15;
+                ctx.fillText(`${state.combo}x COMBO!`, canvas.width / 2, 75);
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawLevelProgress() {
+            const level = LEVELS[Math.min(state.level, LEVELS.length - 1)];
+            const progress = Math.min((state.levelScore / level.scoreTarget) * 100, 100);
+            const levelName = level.name.toUpperCase();
+
+            const barX = 20, barY = canvas.height - 35, barW = canvas.width - 40, barH = 16;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, barW, barH, 8);
+            ctx.fill();
+
+            const gradient = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+            gradient.addColorStop(0, '#1dd1a1');
+            gradient.addColorStop(1, '#48dbfb');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(barX, barY, barW * (progress / 100), barH, 8);
+            ctx.fill();
+
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${levelName} — ${Math.floor(progress)}%`, canvas.width / 2, barY + 12);
+        }
+
+        function drawColorTimerRing() {
+            const level = LEVELS[Math.min(state.level, LEVELS.length - 1)];
+            const progress = state.colorChangeTimer / level.colorChangeSpeed;
+            const color = COLORS[state.player.colorIndex];
+
+            timerRingCtx.clearRect(0, 0, 60, 60);
+            timerRingCtx.beginPath();
+            timerRingCtx.arc(30, 30, 27, -Math.PI / 2, -Math.PI / 2 + (1 - progress) * Math.PI * 2);
+            timerRingCtx.strokeStyle = color.hex;
+            timerRingCtx.lineWidth = 4;
+            timerRingCtx.lineCap = 'round';
+            timerRingCtx.stroke();
+
+            // Warning flash when close to changing
+            if (progress > 0.75) {
+                const flash = Math.sin(state.time * 0.3) * 0.5 + 0.5;
+                timerRingCtx.beginPath();
+                timerRingCtx.arc(30, 30, 27, 0, Math.PI * 2);
+                timerRingCtx.strokeStyle = `rgba(255,255,255,${flash * 0.5})`;
+                timerRingCtx.lineWidth = 2;
+                timerRingCtx.stroke();
+            }
+        }
+
+        function drawScreenEffects() {
+            // Screen shake
+            if (state.screenShake > 0) {
+                const intensity = state.screenShake;
+                ctx.translate(
+                    (Math.random() - 0.5) * intensity,
+                    (Math.random() - 0.5) * intensity
+                );
+                state.screenShake *= 0.85;
+                if (state.screenShake < 0.5) state.screenShake = 0;
+            }
+
+            // Flash overlay
+            if (state.flashAlpha > 0) {
+                ctx.fillStyle = state.flashColor + Math.floor(state.flashAlpha * 255).toString(16).padStart(2, '0');
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                state.flashAlpha *= 0.9;
+                if (state.flashAlpha < 0.01) state.flashAlpha = 0;
+            }
+        }
+
+        // ─── MAIN LOOP ────────────────────────────────────────────────
+        function update() {
+            if (!state.gameRunning || state.paused) return;
+            state.time++;
+
+            const level = LEVELS[Math.min(state.level, LEVELS.length - 1)];
+
+            // Color change timer
+            state.colorChangeTimer++;
+            if (state.colorChangeTimer >= level.colorChangeSpeed) {
+                state.player.colorIndex = (state.player.colorIndex + 1) % level.colors;
+                state.colorChangeTimer = 0;
+                colorIndicator.style.backgroundColor = COLORS[state.player.colorIndex].hex;
+                colorIndicator.style.boxShadow = `0 0 25px ${COLORS[state.player.colorIndex].hex}`;
+                sfxColorChange();
+            }
+
+            state.comboTimer--;
+            if (state.comboTimer <= 0) state.combo = 0;
+
+            state.slowTimer--;
+            if (state.slowTimer <= 0) state.slow = false;
+            state.magnetTimer--;
+            if (state.magnetTimer <= 0) state.magnet = false;
+
+            if (!state.slow && !state.magnet && !state.shield) {
+                powerupIndicator.style.opacity = '0';
+            }
+
+            // Spawn blobs
+            if (Math.random() < level.spawnRate) spawnBlob();
+            // Spawn powerups
+            if (Math.random() < 0.0015 && state.level >= 1) {
+                spawnPowerup(['shield','slow','magnet'][Math.floor(Math.random()*3)]);
+            }
+
+            updatePlayer();
+            updateBlobs();
+            updatePowerups();
+            updateParticles();
+            updateScorePopups();
+            updateBackgroundBlobs();
+            checkCollisions();
+
+            scoreEl.textContent = `Score: ${Math.floor(state.score)}`;
+            levelBadge.textContent = `Level ${state.level + 1} — ${level.name}`;
+
+            const nextLevelProgress = state.level < LEVELS.length - 1 ?
+                `${Math.floor(state.levelScore)}/${level.scoreTarget}` : 'MAX';
+            nextLevelEl.textContent = state.level < LEVELS.length - 1 ? `Next: ${nextLevelProgress}` : '🏆 FINAL LEVEL';
+        }
+
+        function draw() {
+            ctx.save();
+            drawScreenEffects();
+
+            drawBackground();
+            drawVignette();
+            drawPowerups();
+            drawBlobs();
+            drawPlayer();
+            drawParticles();
+            drawScorePopups();
+            drawCombo();
+            drawLevelProgress();
+            drawColorTimerRing();
+
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ─── GAME FLOW ───────────────────────────────────────────────
+        function gameOver() {
+            state.gameRunning = false;
+            state.gamesPlayed++;
+            state.totalScoreEver += Math.floor(state.score);
+            sfxGameOver();
+
+            if (state.score > state.highScore) {
+                state.highScore = Math.floor(state.score);
+                localStorage.setItem('ccProHighScore', state.highScore);
+            }
+            localStorage.setItem('ccProTotal', state.totalScoreEver);
+            localStorage.setItem('ccProGames', state.gamesPlayed);
+
+            showOverlay('gameover');
+        }
+
+        function showOverlay(type) {
+            if (type === 'start') {
+                const controlsText = isTouchDevice ? '👆 Touch & drag to move' : '🖱️ Drag mouse to move';
+                overlayContent.innerHTML = `
+                    <h1>🎨 Chromatic Chase Pro</h1>
+                    <p>Chase blobs of YOUR color • Avoid wrong ones!</p>
+                    <div style="margin: 15px 0;">
+                        <span class="powerup-info shield">🛡️ Shield — Block wrong hit</span>
+                        <span class="powerup-info slow">🐢 Slow — Slows all blobs</span>
+                        <span class="powerup-info magnet">🧲 Magnet — Pulls good blobs</span>
+                    </div>
+                    <p style="font-size:13px;color:#888;">
+                        ${controlsText} • Collect matching colors<br>
+                        👿 Chaser blobs follow you • 🌀 Zigzag blobs weave around<br>
+                        Watch the timer ring — your color changes!<br>
+                        Complete levels to earn ❤️ extra lives
+                    </p>
+                    ${state.highScore > 0 ? `<p style="color:#feca57;">🏆 Best: ${state.highScore}</p>` : ''}
+                    <button class="btn btn-green" onclick="startGame()">▶️ START GAME</button>
+                `;
+            } else if (type === 'gameover') {
+                const isNewBest = Math.floor(state.score) >= state.highScore;
+                overlayContent.innerHTML = `
+                    <h2>${isNewBest ? '🏆 NEW HIGH SCORE!' : '💀 Game Over'}</h2>
+                    <div class="stat-row"><span>Score</span><span>${Math.floor(state.score)}</span></div>
+                    <div class="stat-row"><span>Level Reached</span><span>${state.level + 1} — ${LEVELS[Math.min(state.level, LEVELS.length-1)].name}</span></div>
+                    <div class="stat-row"><span>Best Combo</span><span>${state.combo}x</span></div>
+                    <div class="stat-row"><span>High Score</span><span>${state.highScore}</span></div>
+                    <div class="stat-row"><span>Games Played</span><span>${state.gamesPlayed}</span></div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-green" onclick="startGame()">🔄 Play Again</button>
+                    </div>
+                `;
+            }
+            overlay.style.display = 'flex';
+        }
+
+        function startGame() {
+            ensureAudio();
+            state.player.x = canvas.width / 2;
+            state.player.y = canvas.height / 2;
+            state.player.colorIndex = 0;
+            state.player.trail = [];
+            state.player.invincible = 0;
+            state.player.squash = 1;
+            state.blobs = [];
+            state.particles = [];
+            state.powerups = [];
+            state.scorePopups = [];
+            state.score = 0;
+            state.level = 0;
+            state.levelScore = 0;
+            state.lives = 3;
+            state.combo = 0;
+            state.comboTimer = 0;
+            state.colorChangeTimer = 0;
+            state.shield = false;
+            state.slow = false;
+            state.magnet = false;
+            state.slowTimer = 0;
+            state.magnetTimer = 0;
+            state.screenShake = 0;
+            state.flashAlpha = 0;
+            state.time = 0;
+            state.gameRunning = true;
+            state.gameStarted = true;
+            state.paused = false;
+
+            overlay.style.display = 'none';
+            pauseOverlay.style.display = 'none';
+            updateLivesDisplay();
+
+            colorIndicator.style.backgroundColor = COLORS[0].hex;
+            colorIndicator.style.boxShadow = `0 0 25px ${COLORS[0].hex}`;
+            powerupIndicator.style.opacity = '0';
+
+            highScoreEl.textContent = `Best: ${state.highScore}`;
+
+            for (let i = 0; i < 5; i++) spawnBlob();
+        }
+
+        function togglePause() {
+            if (!state.gameRunning || !state.gameStarted) return;
+            state.paused = !state.paused;
+            pauseOverlay.style.display = state.paused ? 'flex' : 'none';
+        }
+
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < state.maxLives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart' + (i >= state.lives ? ' lost' : '');
+                heart.textContent = '❤️';
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        // ─── INPUT ────────────────────────────────────────────────────
+        function handleInput(x, y) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            state.player.targetX = (x - rect.left) * scaleX;
+            state.player.targetY = (y - rect.top) * scaleY;
+        }
+
+        // Mouse controls
+        canvas.addEventListener('mousemove', (e) => {
+            handleInput(e.clientX, e.clientY);
+        });
+
+        // Touch controls - follow finger
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches[0]) {
+                handleInput(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches[0]) {
+                handleInput(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        // Prevent zoom on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                e.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, { passive: false });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                togglePause();
+            }
+        });
+
+        // Handle resize for mobile
+        function resizeCanvas() {
+            const container = document.getElementById('gameContainer');
+            const aspect = 800 / 600;
+            let w = window.innerWidth;
+            let h = window.innerHeight;
+            
+            if (w < 850) {
+                // Mobile: fill screen
+                canvas.width = w;
+                canvas.height = h;
+            } else {
+                // Desktop: maintain aspect ratio
+                if (w / h > aspect) {
+                    canvas.height = Math.min(h - 40, 600);
+                    canvas.width = canvas.height * aspect;
+                } else {
+                    canvas.width = Math.min(w - 40, 800);
+                    canvas.height = canvas.width / aspect;
+                }
+            }
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Detect touch device and update instructions
+        const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+        if (isTouchDevice) {
+            document.getElementById('instructions').textContent = '👆 Touch & drag to move • Collect YOUR color • ❤️ Lives';
+        }
+
+        // ─── INIT ─────────────────────────────────────────────────────
+        initStars();
+        initBackgroundBlobs();
+        updateLivesDisplay();
+        showOverlay('start');
+        gameLoop();
+    </script>
+</body>
+</html>

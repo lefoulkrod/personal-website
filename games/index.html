@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games | Larry Foulkrod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6b6b6b;
+            --accent: #0066cc;
+            --accent-hover: #0052a3;
+            --border: #e5e5e5;
+            --bg: #ffffff;
+            --bg-subtle: #f9f9f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .logo:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-left: 20px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Title Section */
+        .title-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title-section h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-section p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        /* Game Card */
+        .game-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+
+        .game-preview {
+            height: 160px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f23 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-preview canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-preview-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        /* Animated preview for Chromatic Chase */
+        .chromatic-preview {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f23 100%);
+            overflow: hidden;
+        }
+
+        .chromatic-preview::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px #ff6b6b;
+            animation: chasePlayer 4s ease-in-out infinite;
+        }
+
+        .chromatic-preview::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #feca57;
+            border-radius: 50%;
+            top: 30%;
+            left: 30%;
+            box-shadow: 0 0 10px #feca57;
+            animation: chaseBlob1 3s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #48dbfb;
+            border-radius: 50%;
+            top: 70%;
+            right: 25%;
+            box-shadow: 0 0 10px #48dbfb;
+            animation: chaseBlob2 3.5s ease-in-out infinite;
+        }
+
+        .blob-3 {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #ff9ff3;
+            border-radius: 50%;
+            bottom: 25%;
+            left: 20%;
+            box-shadow: 0 0 10px #ff9ff3;
+            animation: chaseBlob3 4.5s ease-in-out infinite;
+        }
+
+        @keyframes chasePlayer {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); background: #ff6b6b; box-shadow: 0 0 20px #ff6b6b; }
+            25% { transform: translate(-30%, -60%) scale(1.1); background: #feca57; box-shadow: 0 0 20px #feca57; }
+            50% { transform: translate(-70%, -40%) scale(1); background: #48dbfb; box-shadow: 0 0 20px #48dbfb; }
+            75% { transform: translate(-40%, -30%) scale(1.1); background: #ff9ff3; box-shadow: 0 0 20px #ff9ff3; }
+        }
+
+        @keyframes chaseBlob1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 20px); }
+        }
+
+        @keyframes chaseBlob2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-25px, -15px); }
+        }
+
+        @keyframes chaseBlob3 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(20px, -25px); }
+        }
+
+        .game-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            align-self: flex-start;
+        }
+
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .game-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .game-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .play-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 12px;
+            align-self: flex-start;
+            transition: background 0.2s;
+        }
+
+        .game-card:hover .play-button {
+            background: var(--accent-hover);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 24px 16px 40px;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+
+            .nav-links a {
+                margin: 0 10px;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .title-section h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="logo">← Larry Foulkrod</a>
+            <nav class="nav-links">
+                <a href="../index.html">Resume</a>
+                <a href="https://github.com/lefoulkrod" target="_blank">GitHub</a>
+            </nav>
+        </header>
+
+        <section class="title-section">
+            <h1>🎮 Games</h1>
+            <p>Fun browser games built with HTML5 Canvas & JavaScript</p>
+        </section>
+
+        <section class="games-grid">
+            <!-- Chromatic Chase -->
+            <a href="chromatic-chase/index.html" class="game-card">
+                <div class="game-preview">
+                    <div class="chromatic-preview">
+                        <div class="blob-2"></div>
+                        <div class="blob-3"></div>
+                    </div>
+                </div>
+                <div class="game-info">
+                    <span class="game-tag">Arcade</span>
+                    <h3 class="game-title">Chromatic Chase</h3>
+                    <p class="game-desc">A fast-paced color-matching survival game. Collect blobs matching your color while avoiding the wrong ones. Features 9 levels, powerups, and screen-shaking action!</p>
+                    <div class="game-meta">
+                        <span>🎯 9 Levels</span>
+                        <span>⚡ Powerups</span>
+                        <span>🔊 Sound</span>
+                    </div>
+                    <span class="play-button">▶ Play Now</span>
+                </div>
+            </a>
+
+            <!-- Placeholder for future games -->
+            <!--
+            <a href="game-folder/index.html" class="game-card">
+                <div class="game-preview">
+                    <div class="game-preview-placeholder">🎲</div>
+                </div>
+                <div class="game-info">
+                    <span class="game-tag">Puzzle</span>
+                    <h3 class="game-title">Future Game</h3>
+                    <p class="game-desc">Description of the game goes here.</p>
+                    <span class="play-button">▶ Play Now</span>
+                </div>
+            </a>
+            -->
+        </section>
+
+        <footer>
+            <p>More games coming soon!</p>
+        </footer>
+    </div>
+</body>
+</html>
